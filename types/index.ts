@@ -30,6 +30,7 @@ export interface IUser extends Document {
 }
 
 export interface IGym extends Document {
+    // _id?: Types.ObjectId;
     name: string;
     owner: Types.ObjectId;
     address: {
@@ -45,13 +46,7 @@ export interface IGym extends Document {
     };
     description?: string;
     facilities?: string[];
-    rooms: Array<{
-        name: string;
-        capacity: number;
-        equipment: string[];
-        exerciseTypes: Types.ObjectId[];
-        difficultyLevel: 'beginner' | 'intermediate' | 'advanced' | 'all';
-    }>;
+    rooms: IRoom[];
     status: 'pending' | 'approved' | 'rejected';
     approvedBy?: Types.ObjectId;
     approvedAt?: Date;
@@ -61,6 +56,15 @@ export interface IGym extends Document {
         score: number;
     };
     isActive: boolean;
+}
+
+export interface IRoom {
+    _id: Types.ObjectId;
+    name: string;
+    capacity: number;
+    equipment: string[];
+    exerciseTypes: Types.ObjectId[];
+    difficultyLevel?: 'beginner' | 'intermediate' | 'advanced' | 'all';
 }
 
 export interface IExerciseType extends Document {

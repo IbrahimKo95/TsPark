@@ -30,5 +30,5 @@ mongoose.connect(process.env.MONGODB_URI as string)
     .then(() => console.log('MongoDB connecté'))
     .catch(err => console.error('Erreur MongoDB:', err));
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5008;
 app.listen(PORT, () => console.log(`Serveur démarré sur le port ${PORT}`));
