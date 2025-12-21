@@ -5,7 +5,207 @@ import Gym from '../models/Gym';
 
 const router = Router();
 
-// Créer un défi
+/**
+ * @swagger
+ * /api/challenges:
+ *   post:
+ *     summary: Créer un nouveau défi
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 example: 30 jours de cardio
+ *               description:
+ *                 type: string
+ *                 example: Améliore ta santé cardiovasculaire avec ce défi de 30 jours.
+ *               difficulty:
+ *                 type: string
+ *                 enum: [beginner, intermediate, advanced]
+ *               challengeType:
+ *                 type: string
+ *                 enum: [individual, collaborative, competitive]
+ *               duration:
+ *                 type: object
+ *                 properties:
+ *                   value:
+ *                     type: number
+ *                     example: 30
+ *                   unit:
+ *                     type: string
+ *                     enum: [days, weeks, months]
+ *     responses:
+ *       201:
+ *         description: Défi créé
+ *   get:
+ *     summary: Lister tous les défis avec filtres
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: difficulty
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: gymId
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: creatorType
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Liste des défis
+ */
+
+/**
+ * @swagger
+ * /api/challenges/{id}:
+ *   get:
+ *     summary: Voir les détails d'un défi
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Détails du défi
+ *   put:
+ *     summary: Modifier un défi (créateur uniquement)
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Défi modifié
+ *   delete:
+ *     summary: Supprimer un défi (créateur ou admin)
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Défi supprimé
+ */
+
+/**
+ * @swagger
+ * /api/challenges/{id}/join:
+ *   post:
+ *     summary: Rejoindre un défi (clients uniquement)
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Défi rejoint
+ */
+
+/**
+ * @swagger
+ * /api/challenges/{id}/progress:
+ *   patch:
+ *     summary: Mettre à jour sa progression (clients)
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               progress:
+ *                 type: number
+ *                 example: 75
+ *                 description: Pourcentage de progression (0-100)
+ *     responses:
+ *       200:
+ *         description: Progression mise à jour
+ */
+
+/**
+ * @swagger
+ * /api/challenges/{id}/abandon:
+ *   post:
+ *     summary: Abandonner un défi
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Défi abandonné
+ */
+
+/**
+ * @swagger
+ * /api/challenges/my/participating:
+ *   get:
+ *     summary: Mes défis en cours (clients)
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des défis auxquels je participe
+ */
+
+/**
+ * @swagger
+ * /api/challenges/my/created:
+ *   get:
+ *     summary: Mes défis créés
+ *     tags: [Challenges]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des défis que j'ai créés
+ */
+
 router.post('/', auth, async (req: AuthRequest, res: Response) => {
     try {
         const challengeData: any = {
@@ -31,7 +231,7 @@ router.post('/', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Obtenir tous les défis
+
 router.get('/', auth, async (req: AuthRequest, res: Response) => {
     try {
         const { difficulty, gymId, creatorType, isPublic } = req.query;
@@ -54,7 +254,6 @@ router.get('/', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Obtenir un défi spécifique
 router.get('/:id', auth, async (req: AuthRequest, res: Response) => {
     try {
         const challenge = await Challenge.findById(req.params.id)
@@ -73,7 +272,6 @@ router.get('/:id', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Rejoindre un défi
 router.post('/:id/join', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const challenge = await Challenge.findById(req.params.id);
@@ -106,7 +304,6 @@ router.post('/:id/join', auth, authorize('client'), async (req: AuthRequest, res
     }
 });
 
-// Mettre à jour la progression
 router.patch('/:id/progress', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const { progress } = req.body;
@@ -158,7 +355,6 @@ router.patch('/:id/progress', auth, authorize('client'), async (req: AuthRequest
     }
 });
 
-// Abandonner un défi
 router.post('/:id/abandon', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const challenge = await Challenge.findById(req.params.id);
@@ -184,7 +380,6 @@ router.post('/:id/abandon', auth, authorize('client'), async (req: AuthRequest, 
     }
 });
 
-// Modifier un défi
 router.put('/:id', auth, async (req: AuthRequest, res: Response) => {
     try {
         const challenge = await Challenge.findById(req.params.id);
@@ -206,7 +401,6 @@ router.put('/:id', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Supprimer un défi
 router.delete('/:id', auth, async (req: AuthRequest, res: Response) => {
     try {
         const challenge = await Challenge.findById(req.params.id);
@@ -226,7 +420,6 @@ router.delete('/:id', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Obtenir les défis auxquels on participe
 router.get('/my/participating', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const challenges = await Challenge.find({
@@ -243,7 +436,6 @@ router.get('/my/participating', auth, authorize('client'), async (req: AuthReque
     }
 });
 
-// Obtenir les défis créés
 router.get('/my/created', auth, async (req: AuthRequest, res: Response) => {
     try {
         const challenges = await Challenge.find({

@@ -6,7 +6,180 @@ import Badge from '../models/Badge';
 
 const router = Router();
 
-// Obtenir son profil
+/**
+ * @swagger
+ * /api/users/profile:
+ *   get:
+ *     summary: Voir son profil complet
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Profil utilisateur avec stats et badges
+ *   put:
+ *     summary: Mettre à jour son profil
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *               lastName:
+ *                 type: string
+ *               profile:
+ *                 type: object
+ *                 properties:
+ *                   weight:
+ *                     type: number
+ *                   height:
+ *                     type: number
+ *                   goals:
+ *                     type: array
+ *                     items:
+ *                       type: string
+ *     responses:
+ *       200:
+ *         description: Profil mis à jour
+ */
+
+/**
+ * @swagger
+ * /api/users/workouts:
+ *   post:
+ *     summary: Enregistrer une séance d'entraînement (clients)
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               totalDuration:
+ *                 type: number
+ *                 example: 60
+ *               caloriesBurned:
+ *                 type: number
+ *                 example: 450
+ *               exercises:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *               notes:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Séance enregistrée, badges vérifiés
+ *   get:
+ *     summary: Voir son historique d'entraînements
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: number
+ *     responses:
+ *       200:
+ *         description: Historique des entraînements
+ */
+
+/**
+ * @swagger
+ * /api/users/friends/{userId}:
+ *   post:
+ *     summary: Ajouter un ami
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Ami ajouté
+ *   delete:
+ *     summary: Retirer un ami
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Ami retiré
+ */
+
+/**
+ * @swagger
+ * /api/users/leaderboard:
+ *   get:
+ *     summary: Voir le classement général
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: type
+ *         schema:
+ *           type: string
+ *           enum: [score, challenges, workouts, calories]
+ *           default: score
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: number
+ *           default: 50
+ *     responses:
+ *       200:
+ *         description: Classement des utilisateurs
+ */
+
+/**
+ * @swagger
+ * /api/users/search:
+ *   get:
+ *     summary: Rechercher des utilisateurs
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         required: true
+ *         schema:
+ *           type: string
+ *         example: john
+ *     responses:
+ *       200:
+ *         description: Résultats de recherche
+ */
+
 router.get('/profile', auth, async (req: AuthRequest, res: Response) => {
     try {
         const user = await User.findById(req.user!._id)
@@ -20,7 +193,6 @@ router.get('/profile', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Mettre à jour son profil
 router.put('/profile', auth, async (req: AuthRequest, res: Response) => {
     try {
         const allowedUpdates = ['firstName', 'lastName', 'profile'];
@@ -44,7 +216,6 @@ router.put('/profile', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Enregistrer une séance
 router.post('/workouts', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const workout = new Workout({
@@ -66,7 +237,6 @@ router.post('/workouts', auth, authorize('client'), async (req: AuthRequest, res
     }
 });
 
-// Obtenir l'historique
 router.get('/workouts', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const { startDate, endDate, limit = '50' } = req.query;
@@ -90,7 +260,6 @@ router.get('/workouts', auth, authorize('client'), async (req: AuthRequest, res:
     }
 });
 
-// Ajouter un ami
 router.post('/friends/:userId', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         const friendId = req.params.userId;
@@ -117,7 +286,6 @@ router.post('/friends/:userId', auth, authorize('client'), async (req: AuthReque
     }
 });
 
-// Retirer un ami
 router.delete('/friends/:userId', auth, authorize('client'), async (req: AuthRequest, res: Response) => {
     try {
         req.user!.friends = req.user!.friends.filter(
@@ -131,7 +299,6 @@ router.delete('/friends/:userId', auth, authorize('client'), async (req: AuthReq
     }
 });
 
-// Obtenir le classement
 router.get('/leaderboard', auth, async (req: AuthRequest, res: Response) => {
     try {
         const { type = 'score', limit = '50' } = req.query;
@@ -152,7 +319,6 @@ router.get('/leaderboard', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Rechercher des utilisateurs
 router.get('/search', auth, async (req: AuthRequest, res: Response) => {
     try {
         const { query } = req.query;
@@ -179,7 +345,6 @@ router.get('/search', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Fonction pour vérifier les badges
 async function checkAndAwardBadges(user: any) {
     try {
         const badges = await Badge.find({ isActive: true });

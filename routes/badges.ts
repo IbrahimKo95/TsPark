@@ -4,7 +4,39 @@ import Badge from '../models/Badge';
 
 const router = Router();
 
-// Obtenir tous les badges
+/**
+ * @swagger
+ * /api/badges:
+ *   get:
+ *     summary: Lister tous les badges disponibles
+ *     tags: [Badges]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Liste des badges actifs
+ */
+
+/**
+ * @swagger
+ * /api/badges/{id}:
+ *   get:
+ *     summary: Voir les détails d'un badge
+ *     tags: [Badges]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Détails du badge avec règles d'obtention
+ */
+
+
 router.get('/', auth, async (req: AuthRequest, res: Response) => {
     try {
         const badges = await Badge.find({ isActive: true });
@@ -14,7 +46,6 @@ router.get('/', auth, async (req: AuthRequest, res: Response) => {
     }
 });
 
-// Obtenir un badge
 router.get('/:id', auth, async (req: AuthRequest, res: Response) => {
     try {
         const badge = await Badge.findById(req.params.id);
