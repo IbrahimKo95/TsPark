@@ -25,6 +25,10 @@ app.use('/api/challenges', challengeRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/badges', badgeRoutes);
 
+app.get('/', (req, res) => {
+    res.send('Bienvenue sur l\'API TsPark, consultez /api-docs pour la documentation Swagger.');
+})
+
 const swaggerOptions = {
     definition: {
         openapi: '3.0.0',
